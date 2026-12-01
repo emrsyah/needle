@@ -1,6 +1,8 @@
-# Needle paper (ICGHIT 2027, 6 pages)
+# Needle paper (ISRITI 2027, 6 pages)
 
-`main.tex` is the thesis as a two-column conference paper for ICGHIT 2027 (track: AI & Big Neural Network). It uses the conference's LaTeX template, which is the IEEE conference template of 2024-06-27; its `IEEEtran.cls` (v1.8b) is pinned in this folder. The limit is 6 pages including references, and both PDFs are exactly 6 pages. The numbers come from `docs/thesis/chapters-id/` and `logs/2026-10-13-peer-review-reanalysis.md`.
+`main.tex` is the thesis as a two-column conference paper for the 9th International Seminar on Research of Information Technology and Intelligent Systems (ISRITI 2027, UTDI Yogyakarta), submitted on EDAS to the track Smart and Autonomous System. Review is blind, so upload `main-anon.pdf`.
+
+The paper uses the ISRITI LaTeX template (`conference-latex-template_IEEE.zip` from the conference site). That zip is the stock IEEE conference template; its `IEEEtran.cls` (v1.8b) is identical to the one pinned in this folder. ISRITI asks for A4, so `main.tex` adds the `a4paper` class option; delete it to get US Letter. The base limit is 6 pages including references (extra pages cost a fee), and both PDFs are 6 pages. The camera-ready PDF must pass IEEE PDF eXpress (conference ID 74553X). The numbers come from `docs/thesis/chapters-id/` and `logs/2026-10-13-peer-review-reanalysis.md`.
 
 ## Build
 
