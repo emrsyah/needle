@@ -1,10 +1,9 @@
-% Needle: conference paper version of the thesis (TA), for ICGHIT 2027 (6-page limit).
-% Template: ICGHIT conference LaTeX template (IEEE conference template, 2024-06-27; IEEEtran v1.8b,
-% pinned in this folder). Build: bash paper/build.sh -> main.pdf and main-anon.pdf.
+% Needle: conference paper version of the thesis (TA), for ISRITI 2027 (A4, 6-page limit).
+% Template: IEEE conference template (IEEEtran v1.8b, pinned in this folder) with a4paper. Build: bash paper/build.sh -> main.pdf and main-anon.pdf.
 % main-anon.tex defines \anonymous and inputs this file (blind-review version).
 % Numbers: docs/thesis/chapters-id/ and logs/2026-10-13-peer-review-reanalysis.md.
 % "TRIM" comments mark what to cut first; "EXTEND" comments mark what to add if the limit grows.
-\documentclass[conference]{IEEEtran}
+\documentclass[conference,a4paper]{IEEEtran}
 \IEEEoverridecommandlockouts
 % T1 makes IEEEtran's Times (Type 1) apply under XeTeX/tectonic as well as pdfLaTeX.
 \usepackage[T1]{fontenc}
@@ -35,6 +34,9 @@ Verifiable Evidence-Grounded Rewards for Training\\ Search Agents with GRPO}
 \author{\IEEEauthorblockN{Anonymous Author(s)}
 \IEEEauthorblockA{\textit{Affiliation withheld for blind review}}}
 \else
+% TODO(owner): add the supervisor as a second author before the camera-ready
+% version. Name, affiliation and e-mail are still to come from the owner; do not
+% guess them. Use the IEEE form: \and \IEEEauthorblockN{...} \IEEEauthorblockA{...}
 \author{\IEEEauthorblockN{Emirsyah}
 \IEEEauthorblockA{\textit{School of Computing} \\
 \textit{Telkom University}\\
@@ -54,15 +56,15 @@ agentic AI, search agents, reinforcement learning, verifiable rewards, citation 
 
 \section{Introduction}
 
-Agentic AI systems act in an environment over several steps instead of answering in one pass. Search agents are a common case: a large language model (LLM) decides when to search, what to search for, and when to stop and answer~\cite{yao2023react}. Prompting alone does not reliably produce good search behaviour, so recent work trains search agents with RL. Search-R1~\cite{jin2025searchr1} and its successors~\cite{song2025r1searcher,chen2025research,zheng2025deepresearcher} use an \emph{outcome-only reward}: an episode scores 1 if the final answer matches the gold answer. GRPO~\cite{shao2024deepseekmath,deepseek2025r1} made this lighter on compute by replacing the learned critic with a group-relative baseline.
+Agentic AI systems act in an environment over several steps instead of answering in one pass. Search agents are a common case: a large language model (LLM) decides when to search, what to search for, and when to stop and answer~\cite{yao2023react}. Prompting alone does not reliably produce good search behavior, so recent work trains search agents with RL. Search-R1~\cite{jin2025searchr1} and its successors~\cite{song2025r1searcher,chen2025research,zheng2025deepresearcher} use an \emph{outcome-only reward}: an episode scores 1 if the final answer matches the gold answer. GRPO~\cite{shao2024deepseekmath,deepseek2025r1} made this lighter on compute by replacing the learned critic with a group-relative baseline.
 
-An outcome-only reward is a proxy. A correct answer does not show that the agent found, used, or can point to the evidence behind it, and optimizing a proxy invites behaviour that scores well without doing what was intended~\cite{skalse2022reward,gao2023overoptimization}. Citation-aware rewards exist~\cite{zhang2026carr,huang2024citations}, but they usually rely on an LLM judge or a trained model, which adds an extra model to the training loop and its own biases. Most RL results for search agents also come from single runs, although seed variance in RL is large~\cite{henderson2018matters,agarwal2021precipice}.
+An outcome-only reward is a proxy. A correct answer does not show that the agent found, used, or can point to the evidence behind it, and optimizing a proxy invites behavior that scores well without doing what was intended~\cite{skalse2022reward,gao2023overoptimization}. Citation-aware rewards exist~\cite{zhang2026carr,huang2024citations}, but they usually rely on an LLM judge or a trained model, which adds an extra model to the training loop and its own biases. Most RL results for search agents also come from single runs, although seed variance in RL is large~\cite{henderson2018matters,agarwal2021precipice}.
 
 HotpotQA~\cite{yang2018hotpotqa} annotates each question with the exact sentences that support the answer, so a sentence-level citation can be checked by rule, without a judge. We use this to ask:
 \begin{itemize}
 \item \textbf{RQ1:} Does GRPO-style training improve a 7B search agent over the un-tuned model?
 \item \textbf{RQ2:} Does a verifiable evidence-grounded reward improve evidence grounding while keeping accuracy about the same as outcome-only reward?
-\item \textbf{RQ3} (exploratory): How do reward variants and optimizer changes affect grounding and search behaviour?
+\item \textbf{RQ3} (exploratory): How do reward variants and optimizer changes affect grounding and search behavior?
 \end{itemize}
 
 Our contributions are: (i) VEGR, a judge-free, sentence-level, protocol-enforcing reward for multi-turn search agents; (ii) evidence from three seeds that VEGR and outcome-only reward show no detectable accuracy difference while VEGR keeps citations precise, and that outcome-only reward drops citations on two of three seeds, with the mechanism traced in the training rollouts; (iii) a controlled comparison with seed-aware intervals and training diagnostics for every run; and (iv) an open single-GPU pipeline that trains and evaluates one configuration in about two GPU-hours. We do not propose a new RL algorithm or claim state-of-the-art accuracy, and the individual reward terms are not new; the contribution is their combination and the controlled evidence about what it changes.
@@ -71,7 +73,7 @@ Our contributions are: (i) VEGR, a judge-free, sentence-level, protocol-enforcin
 
 \textbf{RL for search agents.} Search-R1~\cite{jin2025searchr1}, R1-Searcher~\cite{song2025r1searcher}, ReSearch~\cite{chen2025research} and DeepResearcher~\cite{zheng2025deepresearcher} train LLMs to interleave reasoning with search using outcome-only rewards. AutoRefine~\cite{shi2025autorefine} adds a retrieval reward; StepSearch~\cite{wang2025stepsearch}, PROGRESS~\cite{paul2026progress} and dense process supervision~\cite{zhu2026dense,huang2026retrievalcredit} assign credit to individual search steps, and STAMP~\cite{xu2026stamp} does so through provenance. These works mostly score the final answer, not its citations.
 
-\textbf{Evidence and citation rewards.} ALCE~\cite{gao2023alce} separates citation precision from citation recall and finds models often precise but incomplete. Fine-grained RLHF~\cite{wu2023finegrained} and Huang et al.~\cite{huang2024citations} reward citations with learned or NLI-based scorers. CaRR~\cite{zhang2026carr} trains deep-search agents with citation-aware rubric rewards scored by an LLM judge and reports that outcome-only GRPO learns shortcut answers. VEGR is a small-scale, judge-free counterpart: its evidence terms are set comparisons against gold labels, so they need no extra model and are deterministic, but they require gold supporting facts.
+\textbf{Evidence and citation rewards.} WebGPT~\cite{nakano2021webgpt} already had a browsing agent collect references for its answers, trained from human preferences. ALCE~\cite{gao2023alce} separates citation precision from citation recall and finds models often precise but incomplete. Fine-grained RLHF~\cite{wu2023finegrained} and Huang et al.~\cite{huang2024citations} reward citations with learned or NLI-based scorers. CaRR~\cite{zhang2026carr} trains deep-search agents with citation-aware rubric rewards scored by an LLM judge and reports that outcome-only GRPO learns shortcut answers. VEGR is a small-scale, judge-free counterpart: its evidence terms are set comparisons against gold labels, so they need no extra model and are deterministic, but they require gold supporting facts.
 
 \textbf{GRPO variants.} Dr.\ GRPO~\cite{liu2025drgrpo} shows that GRPO's standard-deviation and length normalizations bias the update; DAPO~\cite{yu2025dapo} adds dynamic sampling, which skips zero-variance groups. We test one change from each.
 
