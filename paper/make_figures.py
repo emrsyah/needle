@@ -45,6 +45,29 @@ def main() -> None:
     plt.rcParams["pdf.fonttype"] = 42  # embed TrueType, not Type 3 (IEEE PDF eXpress)
     figs.OUT = args.out.resolve()
     figs.METHOD_LABEL["R4"] = "R4 no std norm."
+    figs.METHOD_LABEL["R2"] = "R2 gated"
+    figs.METHOD_LABEL["R3"] = "R3 coverage ×2"
+
+    # The thesis book labels Fig. 4.3 in Indonesian; the paper (Fig. 2) uses English.
+    # Translate at the Text level so titles, axis labels, annotations and legend
+    # entries are all covered without editing the thesis script.
+    from matplotlib.text import Text
+
+    english_43 = {
+        "Akurasi serupa, grounding berbeda": "Similar accuracy, different grounding",
+        "Presisi sitasi\n(episode yang selesai)": "Citation precision\n(completed episodes)",
+        "EM pada holdout (%), episode gagal dihitung 0": (
+            "Holdout EM (%), failed episodes count as 0"
+        ),
+        "B0 (tanpa pelatihan)": "B0 (untrained)",
+        "R1–R4, semua seed": "R1–R4, all seeds",
+    }
+    original_set_text = Text.set_text
+
+    def set_text_english(self, s):
+        return original_set_text(self, english_43.get(s, s) if isinstance(s, str) else s)
+
+    Text.set_text = set_text_english
 
     original_subplots = plt.subplots
     state = {"scale": True}
